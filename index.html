@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TITAN FAUCET PRO v4.1 | Oficial</title>
+    <style>
+        :root { 
+            --naranja: #f97316; 
+            --naranja-profundo: #ea580c; 
+            --naranja-3d: #9a3412;
+            --fondo: #0b0f19; 
+            --gris-panel: #1e293b;
+            --gris-oscuro: #0f172a;
+            --verde: #10b981;
+            --verde-profundo: #059669;
+            --morado: #8b5cf6;
+            --morado-profundo: #6d28d9;
+        }
+        
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--fondo); color: #f8fafc; text-align: center; padding: 15px; margin: 0; }
+        .container { background: var(--gris-panel); padding: 25px; border-radius: 25px; border: 3px solid var(--naranja); max-width: 440px; margin: auto; box-shadow: 0 20px 40px rgba(249, 115, 22, 0.15); box-sizing: border-box; }
+        
+        h1 { color: var(--naranja); text-shadow: 3px 3px 0px #000; margin-top: 0; font-size: 32px; font-weight: 900; }
+        .box-saldo { background: var(--gris-oscuro); padding: 15px; border-radius: 15px; margin-bottom: 20px; border: 2px solid var(--naranja-profundo); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); }
+        .puntos-txt { font-size: 28px; font-weight: bold; color: var(--naranja); text-shadow: 0 0 10px rgba(249, 115, 22, 0.3); }
+
+        .tabs-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 20px; }
+        .tab-btn { padding: 10px 4px; background: #334155; border: none; color: #cbd5e1; font-weight: bold; font-size: 11px; border-radius: 10px; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 0 #0f172a; }
+        .tab-btn.active { background: var(--naranja); color: white; box-shadow: 0 4px 0 var(--naranja-3d); transform: translateY(2px); }
+        
+        .panel { display: none; background: var(--gris-oscuro); padding: 22px; border-radius: 18px; border: 1px solid #334155; min-height: 220px; box-sizing: border-box; }
+        .panel.active-panel { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        
+        .btn-3d { background: var(--naranja); color: white; border: none; padding: 14px; border-radius: 12px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 0 var(--naranja-profundo); width: 100%; font-size: 14px; margin-top: 10px; text-transform: uppercase; transition: transform 0.05s, box-shadow 0.05s; }
+        .btn-3d:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--naranja-profundo); }
+        .btn-3d:disabled { background: #475569 !important; box-shadow: 0 6px 0 #334155 !important; cursor: not-allowed; opacity: 0.5; }
+        
+        input, select { width: 100%; padding: 12px; border-radius: 10px; border: 2px solid var(--naranja); background: var(--gris-panel); color: white; font-size: 14px; margin-top: 10px; text-align: center; box-sizing: border-box; }
+        input:focus, select:focus { outline: none; border-color: #ffffff; }
+        label { display: block; text-align: left; font-size: 12px; color: #94a3b8; margin-top: 10px; font-weight: bold; }
+        
+        .status-msg { font-size: 12px; margin-top: 12px; font-weight: bold; line-height: 1.4; }
+        .cooldown-txt { font-size: 20px; color: #ef4444; font-weight: bold; margin-top: 15px; }
+
+        .dev-footer { background: #000; border: 1px solid #334155; padding: 12px; border-radius: 12px; font-size: 11px; color: #94a3b8; margin-top: 20px; text-align: left; line-height: 1.5; }
+        .dev-footer b { color: #f59e0b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TITAN FAUCET</h1>
+    
+    <div class="box-saldo">
+        <div style="font-size: 11px; color: #94a3b8; font-weight: bold;">MI BALANCE ACTUAL</div>
+        <div class="puntos-txt"><span id="puntosDisplay">0</span> PTS</div>
+    </div>
+
+    <div class="tabs-menu">
+        <button class="tab-btn active" onclick="cambiarPestaña(event, 'panel-principal')">Panel</button>
+        <button class="tab-btn" onclick="cambiarPestaña(event, 'panel-retiro')">Retiro</button>
+        <button class="tab-btn" onclick="cambiarPestaña(event, 'panel-comentarios')">Sugerencias</button>
+        <button class="tab-btn" onclick="cambiarPestaña(event, 'panel-tiktok')">TikTok</button>
+    </div>
+
+    <div id="panel-principal" class="panel active-panel">
+        <div style="border-bottom: 1px solid #334155; padding-bottom: 15px; margin-bottom: 15px;">
+            <h4 style="margin: 0 0 5px 0; color: var(--naranja);">Anuncios Protegidos</h4>
+            <div id="timerDisplay" style="font-size: 38px; font-weight: bold; margin: 5px 0;">15s</div>
+            <button id="btnAnuncio" class="btn-3d" onclick="ejecutarAnuncio()">Ver Anuncio (+10 pts)</button>
+            <div id="adStatus" class="status-msg" style="color: #94a3b8;">El contador se cancelará si regresas antes de tiempo.</div>
+        </div>
+
+        <div>
+            <h4 style="margin: 0 0 5px 0; color: #3b82f6;">Faucet Manual (8 Horas)</h4>
+            <div id="faucetManualContainer">
+                <div style="font-size: 18px; font-weight: bold; margin: 8px 0;">Resuelve: <span id="cNum1">0</span> + <span id="cNum2">0</span> = ?</div>
+                <input type="number" id="captchaResponse" placeholder="Introduce el resultado">
+                <button id="btnManualSubmit" class="btn-3d" style="background: #3b82f6; box-shadow: 0 6px 0 #1d4ed8;" onclick="validarReclamoManual()">Validar Captcha (+10 pts)</button>
+            </div>
+            <div id="manualCooldownContainer" style="display:none;">
+                <p style="font-size: 12px; color: #94a3b8; margin: 5px 0;">Faucet en enfriamiento. Vuelve en:</p>
+                <div id="cooldownTimer" class="cooldown-txt">00h 00m 00s</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-retiro" class="panel">
+        <h3 style="margin-top:0; color: var(--verde);">Solicitud de Retiro</h3>
+        
+        <label>Método de Transferencia:</label>
+        <select id="metodoPago">
+            <option value="Binance Pay ID">Binance Pay ID</option>
+            <option value="FaucetPay Correo">FaucetPay Correo</option>
+            <option value="C-Wallet ID">C-Wallet ID</option>
+            <option value="C-Wallet Total">C-Wallet Total Account</option>
+        </select>
+        
+        <label>Datos de Envío (ID o Correo):</label>
+        <input type="text" id="userWalletInput" placeholder="Ej: Correo o ID de Pago">
+
+        <label>Moneda de Redención:</label>
+        <select id="monedaSeleccionada">
+            <option value="BTC">Bitcoin (BTC)</option>
+            <option value="ETH">Ethereum (ETH)</option>
+            <option value="DOGE">Dogecoin (DOGE)</option>
+            <option value="LTC" selected>Litecoin (LTC)</option>
+            <option value="BCH">Bitcoin Cash (BCH)</option>
+            <option value="DASH">Dash (DASH)</option>
+            <option value="DGB">DigiByte (DGB)</option>
+            <option value="TRX">Tron (TRX)</option>
+            <option value="USDT">Tether (USDT)</option>
+            <option value="FEY">Feyorra (FEY)</option>
+            <option value="ZEC">Zcash (ZEC)</option>
+            <option value="BNB">Binance Coin (BNB)</option>
+            <option value="SOL">Solana (SOL)</option>
+            <option value="MATIC">Polygon (MATIC)</option>
+            <option value="USDC">USD Coin (USDC)</option>
+            <option value="TON">Toncoin (TON)</option>
+            <option value="XRP">Ripple (XRP)</option>
+            <option value="SHIB">Shiba Inu (SHIB)</option>
+        </select>
+        
+        <button class="btn-3d" style="background: var(--verde); box-shadow: 0 6px 0 var(--verde-profundo);" onclick="procesarRetiro()">Enviar Orden (Mínimo 120)</button>
+    </div>
+
+    <div id="panel-comentarios" class="panel">
+        <h3 style="margin-top:0; color: var(--morado);">Buzón de Sugerencias</h3>
+        <textarea id="textoComentario" rows="4" style="width:100%; border-radius:10px; padding:12px; background:var(--gris-panel); color:white; border:2px solid var(--morado); resize:none;" placeholder="Escribe aquí tu mensaje o reporte..."></textarea>
+        <button class="btn-3d" style="background: var(--morado); box-shadow: 0 6px 0 var(--morado-profundo);" onclick="enviarSugerencia()">Enviar Mensaje</button>
+    </div>
+
+    <div id="panel-tiktok" class="panel">
+        <h3 style="margin-top:0; color:#00f2fe;">Comunidad Oficial</h3>
+        <p style="font-size:13px; color:#cbd5e1;">¡No te pierdas los Códigos Promocionales en nuestro perfil!</p>
+        
+        <div style="background:#000; padding:15px; border-radius:12px; border:2px dashed #ff007f; margin: 15px 0; font-weight: bold; letter-spacing: 0.5px; color:#fff;">
+            @risusaeternus
+        </div>
+
+        <a href="https://www.tiktok.com/@risusaeternus" target="_blank" class="btn-3d" style="background:#ff007f; box-shadow:0 6px 0 #b30059; text-decoration:none; display:inline-block; margin-top:10px;">ABRIR TIKTOK</a>
+    </div>
+
+    <div class="dev-footer">
+        <b>⚙️ NOTA DE DESARROLLO:</b> Esta plataforma se encuentra en fase de optimización constante. Si localizas un error, repórtalo en <i>Sugerencias</i>. Si el error es verificado, recibirás un bono de <b>100 SHIBA INU</b> o su equivalente.
+    </div>
+</div>
+
+<script>
+    let puntos = parseInt(localStorage.getItem("titan_secure_pts") || 0);
+    let adInterval = null;
+    let adRunning = false;
+    let adTerminado = false;
+    let expectedEndTime = 0;
+    let n1 = 0, n2 = 0;
+    let audioCtx = null;
+
+    document.getElementById('puntosDisplay').innerText = puntos;
+    setInterval(verificarEstadoCooldownManual, 1000);
+
+    function cambiarPestaña(e, pestañaId) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active-panel'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(pestañaId).classList.add('active-panel');
+        e.target.classList.add('active');
+        if(pestañaId === 'panel-principal') generarCaptchaMatematico();
+    }
+
+    // BLOQUEO ANTI-TRAMPA DETECTA SI EL USUARIO REGRESA ANTES DE LOS 15s
+    window.addEventListener("focus", () => {
+        if (adRunning) {
+            if (!adTerminado) {
+                clearInterval(adInterval);
+                adRunning = false;
+                document.getElementById('timerDisplay').innerText = "15s";
+                document.getElementById('btnAnuncio').disabled = false;
+                document.getElementById('adStatus').innerText = "❌ TRAMPA: Regresaste o cerraste el anuncio muy rápido.";
+                document.getElementById('adStatus').style.color = "#ef4444";
+            } else {
+                puntos += 10;
+                localStorage.setItem("titan_secure_pts", puntos);
+                document.getElementById('puntosDisplay').innerText = puntos;
+                
+                sonarAlertaFin(); 
+                
+                document.getElementById('timerDisplay').innerText = "15s";
+                document.getElementById('btnAnuncio').disabled = false;
+                adRunning = false;
+                adTerminado = false; 
+                document.getElementById('adStatus').innerText = "✅ +10 Puntos validados con éxito.";
+                document.getElementById('adStatus').style.color = "var(--verde)";
+            }
+        }
+    });
+
+    function ejecutarAnuncio() {
+        if(adRunning) return;
+        adRunning = true;
+        adTerminado = false;
+        document.getElementById('btnAnuncio').disabled = true;
+        document.getElementById('adStatus').innerText = "⏱️ Viendo anuncio... Quédate allá hasta que pasen 15s.";
+        document.getElementById('adStatus').style.color = "var(--naranja)";
+        
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        window.open("https://www.effectivecpmnetwork.com/tbwwdrne?key=ebf3a1d581ef7ea9be67440244812c50", "_blank");
+        
+        expectedEndTime = Date.now() + (15 * 1000);
+        
+        adInterval = setInterval(() => {
+            let restante = Math.ceil((expectedEndTime - Date.now()) / 1000);
+            
+            if (restante > 0) {
+                document.getElementById('timerDisplay').innerText = restante + "s";
+            } else {
+                clearInterval(adInterval);
+                adTerminado = true;
+                document.getElementById('timerDisplay').innerText = "0s";
+                document.getElementById('adStatus').innerText = "✅ Listo. Regresa a esta pestaña para reclamar.";
+                document.getElementById('adStatus').style.color = "var(--verde)";
+            }
+        }, 1000);
+    }
+
+    function sonarAlertaFin() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); 
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        } catch(err) { console.log("Sonido falló."); }
+    }
+
+    function generarCaptchaMatematico() {
+        if(document.getElementById('manualCooldownContainer').style.display === "block") return;
+        n1 = Math.floor(Math.random() * 12) + 1;
+        n2 = Math.floor(Math.random() * 12) + 1;
+        document.getElementById('cNum1').innerText = n1;
+        document.getElementById('cNum2').innerText = n2;
+        document.getElementById('captchaResponse').value = "";
+    }
+
+    function validarReclamoManual() {
+        if (!verificarEstadoCooldownManual()) return;
+        let res = parseInt(document.getElementById('captchaResponse').value);
+        if(res === (n1 + n2)) {
+            puntos += 10;
+            localStorage.setItem("titan_secure_pts", puntos);
+            document.getElementById('puntosDisplay').innerText = puntos;
+            localStorage.setItem("titan_manual_timestamp", Date.now());
+            verificarEstadoCooldownManual();
+            alert("✅ ¡Excelente trabajo! +10 puntos acumulados.");
+        } else {
+            alert("❌ Resultado incorrecto. Intenta con una nueva ecuación.");
+            generarCaptchaMatematico();
+        }
+    }
+
+    function verificarEstadoCooldownManual() {
+        let timestamp = localStorage.getItem("titan_manual_timestamp");
+        if (!timestamp) {
+            document.getElementById('faucetManualContainer').style.display = "block";
+            document.getElementById('manualCooldownContainer').style.display = "none";
+            return true;
+        }
+
+        let transcurrido = Date.now() - parseInt(timestamp);
+        let limite = 8 * 60 * 60 * 1000;
+
+        if (transcurrido < limite) {
+            document.getElementById('faucetManualContainer').style.display = "none";
+            document.getElementById('manualCooldownContainer').style.display = "block";
+            let r = limite - transcurrido;
+            let h = Math.floor(r / 3600000), m = Math.floor((r % 3600000) / 60000), s = Math.floor((r % 60000) / 1000);
+            document.getElementById('cooldownTimer').innerText = `${h<10?'0':''}${h}h ${m<10?'0':''}${m}m ${s<10?'0':''}${s}s`;
+            return false;
+        } else {
+            localStorage.removeItem("titan_manual_timestamp");
+            document.getElementById('faucetManualContainer').style.display = "block";
+            document.getElementById('manualCooldownContainer').style.display = "none";
+            generarCaptchaMatematico();
+            return true;
+        }
+    }
+
+    function procesarRetiro() {
+        let wallet = document.getElementById('userWalletInput').value.trim();
+        let metodo = document.getElementById('metodoPago').value;
+        let moneda = document.getElementById('monedaSeleccionada').value;
+        if (wallet.length < 4) { alert("⚠️ Introduce datos de envío correctos."); return; }
+        if (puntos < 120) { alert("⚠️ Necesitas 120 puntos para retirar."); return; }
+        let msgBody = `SOLICITUD DE RETIRO\n\nMétodo: ${metodo}\nCuenta/ID: ${wallet}\nMoneda: ${moneda}\nPuntos: ${puntos}\n\nPor favor verifique la actividad del usuario.`;
+        window.location.href = `mailto:Jusnangel522@gmail.com?subject=RETIRO TITAN FAUCET&body=${encodeURIComponent(msgBody)}`;
+    }
+
+    function enviarSugerencia() {
+        let txt = document.getElementById('textoComentario').value.trim();
+        if(txt.length < 10) { alert("⚠️ Escribe un mensaje detallado (mínimo 10 caracteres)."); return; }
+        let msgBody = `BUZÓN DE SUGERENCIAS Y REPORTES\n\nMensaje del usuario:\n"${txt}"\n\nBalance actual del usuario: ${puntos} PTS`;
+        window.location.href = `mailto:Jusnangel522@gmail.com?subject=SUGERENCIA/REPORTE TITAN FAUCET&body=${encodeURIComponent(msgBody)}`;
+        document.getElementById('textoComentario').value = "";
+    }
+</script>
+</body>
+</html>
+
